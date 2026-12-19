@@ -20,11 +20,10 @@ Games: Orbitfall (in this repo, `public/orbitfall/`) and Missile.io
 
 ## Deploy
 
-Pushes to `main` deploy automatically via GitHub Actions
-(`.github/workflows/deploy.yml`) once the `CLOUDFLARE_API_TOKEN` and
-`CLOUDFLARE_ACCOUNT_ID` repository secrets are set. The Pages project
-was originally a direct upload, which Cloudflare cannot convert to a
-Git-connected project, so Actions deploys to the same project instead.
+Pushes to `main` deploy automatically via Cloudflare Pages Git
+integration (project `odstudios`, build command
+`node scripts/restore-assets.mjs`, output directory `public`).
+No GitHub Actions workflow or repository secrets are needed.
 
 Manual deploy:
 
