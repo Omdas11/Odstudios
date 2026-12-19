@@ -1,0 +1,17 @@
+name = "odstudios"
+pages_build_output_dir = "public"
+compatibility_date = "2026-12-19"
+
+# Orbitfall cloud saves (table game_saves). Same database the live
+# deployment already uses - do not create a new one.
+[[d1_databases]]
+binding = "SAVES"
+database_name = "orbitfall-scores"
+database_id = "a3ee0999-2e8b-4284-bee7-90b3dfda7c47"
+
+# Google sign-in is owned by the missile-io Worker; /api/auth/* is
+# forwarded to it through this service binding.
+[[services]]
+binding = "LOGIN"
+service = "missile-io"
+environment = "production"

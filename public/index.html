@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en"><head>
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-WJPBN4XP"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+</script>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="google-site-verification" content="PowXahywYDABOGu5sTyKQA51TOyJEunrUKrzuNHzGZI" />
+<title>ODStudios — Indie browser games</title>
+<meta name="description" content="Play Orbitfall and Missile.io, free browser games from ODStudios, an independent game studio in Assam, India.">
+<meta name="theme-color" content="#fff9e9">
+<link rel="canonical" href="https://odstudios.pages.dev/">
+<meta property="og:image" content="https://odstudios.pages.dev/valley.webp">
+<meta property="og:title" content="ODStudios — Indie browser games">
+<link rel="icon" href="/pad.svg"><link rel="preload" href="/jersey.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/main.css">
+</head>
+<body id="home">
+<header><div class="wrap bar">
+<a class="brand" href="/"><img src="/pad.svg" alt="" width="50" height="34">ODStudios</a>
+<nav aria-label="Main"><a href="/" aria-current="page">Home</a><a href="/games/">Games</a><a href="/projects/">Projects</a><a href="/about/">About</a></nav>
+<div class="tools"><button id="full" title="Fullscreen" aria-label="Fullscreen"><svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M2 2h8v3H5v5H2zm12 0h8v8h-3V5h-5zM2 14h3v5h5v3H2zm17 0h3v8h-8v-3h5z"/></svg></button><button id="sound" aria-label="Music" aria-pressed="false" title="Toggle music">
+<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M1 8h5V6h2V4h2V2h2v20h-2v-2H8v-2H6v-2H1z"/><path id="silent" d="M15 8l8 8m0-8-8 8" fill="none" stroke="currentColor" stroke-width="2.5"/><path id="loud" d="M15 8h2v8h-2zm4-3h2v3h2v8h-2v3h-2v-3h2V8h-2z"/></svg>
+<span>Music off</span></button></div>
+</div></header>
+<main>
+<section class="hero">
+<img class="scene" src="/valley.webp" srcset="/valley-small.webp 1080w, /valley.webp 2041w" sizes="(max-width:760px) 45vw, 135vw" decoding="async" fetchpriority="high" alt="A sunny pixel valley with an arcade cabinet and a calico cat on a grassy hill">
+<div class="wrap content">
+<h1>Small games.<br><span>Big adventures.</span></h1>
+<p>Free browser games. Pick one and play.</p>
+<div class="actions">
+<a class="btn primary" href="/games/"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 1h2v1h2v2h2v1h2v2h2v2h-2v2H9v1H7v2H5v1H3z"/></svg>Explore games</a>
+<button class="btn" id="random"><svg aria-hidden="true" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M3 1h14v2h2v14h-2v2H3v-2H1V3h2zm0 2v14h14V3zm2 2h3v3H5zm7 0h3v3h-3zM5 12h3v3H5zm7 0h3v3h-3zM9 9h2v2H9z"/></svg>Surprise me</button>
+</div>
+</div>
+</section>
+<section id="games" class="wrap library">
+<h2><svg viewBox="0 0 22 16" aria-hidden="true"><path d="M4 0h2v2H4zm12 0h2v2h-2zM6 2h2v2H6zm8 0h2v2h-2zM4 4h14v2h2v2h2v6h-2v-4h-2v4h-2v-2H6v2H4v-4H2v4H0V8h2V6h2zm-2 10h4v2H2zm14 0h4v2h-4z"/><path fill="#fff9ed" d="M6 7h2v2H6zm8 0h2v2h-2z"/></svg>Our games</h2>
+<div class="grid">
+<a class="card" href="/orbitfall/" aria-label="Play Orbitfall">
+<div class="art"><img src="/orbit.webp" srcset="/orbit-small.webp 640w, /orbit.webp 1120w" sizes="(max-width:480px) 48vw, (max-width:760px) 90vw, 44vw" loading="lazy" decoding="async" width="1120" height="560" alt="Smiling planets and stars in a purple galaxy"><span>Puzzle</span></div>
+<div class="details"><div><h3>Orbitfall</h3><p>Drop planets, merge pairs and create a black hole.</p></div><span class="play" aria-hidden="true">Play</span></div></a>
+<a class="card" href="https://missile-io.omdasg11.workers.dev/" aria-label="Play Missile.io">
+<div class="art"><img src="/missile.webp" srcset="/missile-small.webp 640w, /missile.webp 1120w" sizes="(max-width:480px) 48vw, (max-width:760px) 90vw, 44vw" loading="lazy" decoding="async" width="1120" height="560" alt="A red rocket dodging missiles above the clouds"><span>Arcade</span></div>
+<div class="details"><div><h3>Missile.io</h3><p>Steer clear of homing missiles for two minutes.</p></div><span class="play" aria-hidden="true">Play</span></div></a>
+</div>
+<div class="feature account"><article><div><h3>Game saves</h3><p id="account">Play as a guest on this device or sign in to transfer Orbitfall progress.</p></div><a class="btn" id="login" href="/api/auth/google">Sign in with Google</a></article></div>
+</section></main>
+<footer><div class="wrap bar"><span>© 2026 ODStudios</span><span>Built with GPT 6.3 Astra</span><a href="#home">Back to top ↑</a></div></footer>
+<script src="/controls.js"></script><script src="/studio.js"></script></body></html>

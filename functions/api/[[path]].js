@@ -1,0 +1,108 @@
+// ODStudios /api/* backend (Cloudflare Pages Functions).
+//
+// Reconstructed 2026-12-19 from the live site's client contract after the
+// original source was lost (built with Astra, direct upload, no repo).
+// Behaviour matches the live deployment it replaces:
+//   GET  /api/auth/google    -> Google sign-in (forwarded to missile-io)
+//   GET  /api/auth/callback  -> OAuth callback (forwarded to missile-io)
+//   GET  /api/auth/me        -> { user } or 401 { user: null }
+//   POST /api/auth/logout    -> sign out (same-origin only)
+//   GET  /api/saves/orbitfall -> saved run JSON, null, or 401 { user: null }
+//   PUT  /api/saves/orbitfall -> store saved run (same-origin only)
+//
+// Bindings (see wrangler.toml / Pages project settings):
+//   LOGIN  service binding to the missile-io Worker, which owns Google
+//          OAuth and the sessions table. Forwarding the request unchanged
+//          keeps the odstudios origin, so the OAuth redirect URI and the
+//          session cookie land on this domain.
+//   SAVES  D1 database orbitfall-scores, table game_saves(owner, game,
+//          data, updated). Owner is the missile-io user id (g:<sub>).
+
+const NO_STORE = { 'Cache-Control': 'private, no-store' };
+
+function json(data, status = 200, headers = {}) {
+  return new Response(JSON.stringify(data), {
+    status,
+    headers: { 'Content-Type': 'application/json', ...NO_STORE, ...headers },
+  });
+}
+
+function sameOrigin(request) {
+  const origin = request.headers.get('Origin');
+  return !!origin && origin === new URL(request.url).origin;
+}
+
+async function currentUser(env, request) {
+  if (!env.LOGIN) return null;
+  const meUrl = new URL('/api/auth/me', request.url);
+  const res = await env.LOGIN.fetch(meUrl, {
+    headers: { Cookie: request.headers.get('Cookie') || '' },
+  }).catch(() => null);
+  if (!res || !res.ok) return null;
+  const data = await res.json().catch(() => null);
+  return data && data.user ? data.user : null;
+}
+
+async function handleSaves(env, request) {
+  const user = await currentUser(env, request);
+  if (!user) return json({ user: null }, 401);
+  if (!env.SAVES) return json({ error: 'saves unavailable' }, 503);
+
+  if (request.method === 'GET') {
+    const row = await env.SAVES.prepare(
+      'SELECT data FROM game_saves WHERE owner = ? AND game = ?'
+    ).bind(user.id, 'orbitfall').first();
+    if (!row) return json(null);
+    try {
+      return json(JSON.parse(row.data));
+    } catch {
+      return json(null);
+    }
+  }
+
+  if (request.method === 'PUT') {
+    if (!sameOrigin(request)) return json({}, 403);
+    const text = await request.text();
+    if (text.length > 100000) return json({ error: 'save too large' }, 413);
+    try {
+      JSON.parse(text);
+    } catch {
+      return json({ error: 'invalid save' }, 400);
+    }
+    await env.SAVES.prepare(
+      'INSERT INTO game_saves (owner, game, data, updated) VALUES (?, ?, ?, ?) ' +
+      'ON CONFLICT(owner, game) DO UPDATE SET data = excluded.data, updated = excluded.updated'
+    ).bind(user.id, 'orbitfall', text, Date.now()).run();
+    return json({ ok: true });
+  }
+
+  return json({}, 405);
+}
+
+export async function onRequest(context) {
+  const { request, env } = context;
+  const { pathname } = new URL(request.url);
+
+  if (pathname === '/api/saves/orbitfall') {
+    return handleSaves(env, request);
+  }
+
+  if (pathname.startsWith('/api/auth/')) {
+    if (request.method !== 'GET' && !sameOrigin(request)) {
+      return json({}, 403);
+    }
+    if (!env.LOGIN) {
+      return pathname === '/api/auth/me'
+        ? json({ user: null }, 401)
+        : json({ error: 'sign-in unavailable' }, 503);
+    }
+    const res = await env.LOGIN.fetch(request);
+    const headers = new Headers(res.headers);
+    for (const [k, v] of Object.entries(NO_STORE)) headers.set(k, v);
+    return new Response(res.body, { status: res.status, headers });
+  }
+
+  const user = await currentUser(env, request);
+  if (!user) return json({ user: null }, 401);
+  return json({}, 404);
+}

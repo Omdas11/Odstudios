@@ -1,0 +1,35 @@
+<!doctype html><html lang="en"><head>
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-WJPBN4XP"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+</script>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#100934">
+<base href="/orbitfall/"><title>Orbitfall • Planet Fusion</title>
+<link rel="stylesheet" href="style.css"><link rel="icon" href="data:,">
+</head><body>
+<main>
+<section class="left">
+<h1>ORBIT<span>FALL</span></h1>
+<div class="stats panel"><div><label>SCORE</label><b id="score">0</b></div><div><label><i data-icon="cup"></i> BEST</label><b id="best">0</b></div></div>
+<nav><button id="ranks"><i data-icon="rank"></i>High scores</button><button id="help"><i data-icon="help"></i>How to play</button></nav>
+</section>
+<section class="center">
+<div class="frame"><canvas id="world" width="840" height="1192" aria-label="Planet drop area. Use left and right arrows to aim and space to drop." tabindex="0"></canvas>
+<div id="levelUp" role="status" hidden></div><div id="hint">Drag to aim · Release to drop</div><div id="tip" hidden></div></div>
+<div id="tiers" class="panel" aria-label="Planet evolution"></div>
+</section>
+<section class="right">
+<header><button id="full" title="Fullscreen" aria-label="Fullscreen"><svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M2 2h8v3H5v5H2zm12 0h8v8h-3V5h-5zM2 14h3v5h5v3H2zm17 0h3v8h-8v-3h5z"/></svg></button><button id="music" aria-label="Music" title="Music"><i data-icon="music"></i></button><button id="sound" aria-label="Sound effects" title="Sound effects"><i data-icon="sound"></i></button><button id="pause" aria-label="Pause" title="Pause"><i data-icon="pause"></i></button></header>
+<div class="level panel"><label id="stage">LEVEL 1</label><span id="goal">Goal 100</span><progress id="meter" aria-label="Level progress" value="0" max="100"></progress></div>
+<section class="powers panel"><label>POWER-UPS</label>
+<button id="wild" title="Drop a universal orb to match any planet"><i data-icon="spark"></i>Universal orb<em>1</em></button>
+<button id="clear" title="Select a planet to remove all of its type"><i data-icon="clear"></i>Clear type<em>1</em></button>
+</section>
+</section>
+</main>
+<audio id="track" loop preload="auto"></audio><div id="notice" role="status" hidden></div><dialog><button id="close" aria-label="Close"><i data-icon="x"></i></button><article></article></dialog>
+<script src="/controls.js"></script><script src="matter.js"></script><script src="art.js"></script><script src="audio.js"></script><script src="saves.js"></script><script src="game.js"></script>
+</body></html>
