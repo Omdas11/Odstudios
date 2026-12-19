@@ -1,0 +1,47 @@
+main[hidden],#launch[hidden]{display:none}
+#launch{width:min(1100px,90vw);padding:24px 0;text-align:center;color:#fff9eb}
+#launch a,#launch small,#record{font:normal clamp(9px,1vw,12px)/1.6 Pixel,monospace}
+#launch a{display:block;text-align:left;color:#fff9eb;text-decoration:none}
+.splash{display:flex;align-items:center;justify-content:space-around;gap:4vw;min-height:76dvh}
+#launch h1{margin:22px auto 32px;font-size:clamp(45px,7.2vw,88px);text-align:center}
+#launch h1 span{display:block}
+#launch small,#record{color:#93ffea;text-shadow:2px 2px #120834}
+#launch p{font:700 clamp(16px,1.6vw,21px)/1.5 UI,sans-serif;text-shadow:1px 2px #100934}
+#playOrbit{width:100%;font:normal 17px Pixel,monospace;min-height:60px;background:#ffdb6a;color:#291449;border-color:#fff6b9;box-shadow:inset 0 -6px #ee8945,0 5px #230f47}
+.options,.selector{display:flex;gap:12px;align-items:center;justify-content:center;margin:16px 0}
+.options button{flex:1}
+#planetPreview{display:block;width:min(41vw,54dvh,480px);aspect-ratio:1;margin:auto;padding:0;background:radial-gradient(#9552da66,transparent 70%);border:0;box-shadow:none}
+#planetPreview canvas{width:100%;height:auto;display:block;image-rendering:pixelated}
+.selector button{width:46px}
+#planetName{min-width:150px;text-shadow:2px 2px #150631}
+#launch button:focus-visible,#launch a:focus-visible{outline:3px solid #89ffde;outline-offset:5px}
+@media(prefers-reduced-motion:no-preference){
+ #planetPreview canvas{animation:bob 4s ease-in-out infinite}
+ @keyframes bob{50%{transform:translateY(-4%)}}
+}
+@media(max-width:700px) and (orientation:portrait),(max-aspect-ratio:4/5){
+ #launch{padding:16px 0}
+ .splash{flex-direction:column-reverse;justify-content:center;gap:12px}
+ .intro{width:min(100%,390px)}
+ #planetPreview{width:min(62vw,30dvh)}
+ #launch h1{font-size:min(9.4vw,43px);margin:12px auto 22px}
+ #launch h1 span{display:inline}
+ .selector{margin:0 auto 6px}
+ .selector button{min-height:40px}
+ #playOrbit{min-height:52px}
+}
+@media(max-height:500px) and (orientation:landscape){
+ #launch{padding:8px 0}
+ #launch h1{font-size:4.5vw;margin:10px auto 18px}
+ #launch h1 span{display:inline}
+ #launch p{margin:8px auto;font-size:14px}
+ #launch button{min-height:40px;font-size:14px}
+ .options,.selector{margin:10px auto}
+}
+body:has(#launch:not([hidden])){background-image:linear-gradient(#10093433,#1009348c),url(sky.webp)}
+@media(max-height:650px) and (orientation:portrait){
+ #planetPreview{width:24dvh}
+ #launch p{font-size:14px;margin:8px 0}
+ .options{margin:12px 0}
+ .splash{gap:6px}
+}

@@ -9,8 +9,34 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#100934">
 <base href="/orbitfall/"><title>Orbitfall • Planet Fusion</title>
 <link rel="stylesheet" href="style.css"><link rel="icon" href="data:,">
-</head><body>
-<main>
+<link rel="stylesheet" href="launch.css"></head><body>
+<section id="launch" aria-label="Orbitfall title screen">
+  <a href="/#games">◀ OD STUDIOS</a>
+  <div class="splash">
+    <div class="intro">
+      <small>ARCADE 02 · PLANET FUSION</small>
+      <h1>ORBIT<span>FALL</span></h1>
+      <p>Drop planets. Merge matching pairs.<br>Keep the pile below the pink line.</p>
+      <button id="playOrbit">▶ Play</button>
+      <div class="options">
+        <button id="learnOrbit">How to play</button>
+        <button id="orbitScores">High scores</button>
+      </div>
+      <div id="record"></div>
+    </div>
+    <div class="gallery">
+      <button id="planetPreview" aria-label="Show next planet">
+        <canvas width="400" height="400" aria-hidden="true"></canvas>
+      </button>
+      <div class="selector">
+        <button id="prevPlanet" aria-label="Previous planet">◀</button>
+        <output id="planetName"></output>
+        <button id="nextPlanet" aria-label="Next planet">▶</button>
+      </div>
+    </div>
+  </div>
+</section>
+<main hidden>
 <section class="left">
 <h1>ORBIT<span>FALL</span></h1>
 <div class="stats panel"><div><label>SCORE</label><b id="score">0</b></div><div><label><i data-icon="cup"></i> BEST</label><b id="best">0</b></div></div>
