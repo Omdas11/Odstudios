@@ -52,3 +52,8 @@ if(document.getElementById('login'))fetch('/api/auth/me').then(r=>r.json()).then
  document.getElementById('account').textContent='Signed in as '+user.name+'. In Orbitfall, open Pause → Save & transfer to save or load your run.';
  login.textContent='Sign out';login.onclick=async e=>{e.preventDefault();if((await fetch('/api/auth/logout',{method:'POST'})).ok)location.reload()}
 }).catch(()=>{})
+
+const vc=document.getElementById('visitor-count');
+if(vc)fetch('/api/visits',{method:'POST'}).then(r=>r.json()).then(({count})=>{
+ if(typeof count==='number')vc.textContent=count.toLocaleString('en-IN')+' visitors so far'
+}).catch(()=>{})

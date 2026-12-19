@@ -9,6 +9,7 @@
 //   POST /api/auth/logout    -> sign out (same-origin only)
 //   GET  /api/saves/orbitfall -> saved run JSON, null, or 401 { user: null }
 //   PUT  /api/saves/orbitfall -> store saved run (same-origin only)
+//   POST /api/visits          -> { count } unique-visitor counter
 //
 // Bindings (see wrangler.toml / Pages project settings):
 //   LOGIN  service binding to the missile-io Worker, which owns Google
@@ -79,9 +80,42 @@ async function handleSaves(env, request) {
   return json({}, 405);
 }
 
+async function handleVisits(env, request) {
+  if (request.method !== 'POST') return json({}, 405);
+  if (!sameOrigin(request)) return json({}, 403);
+  if (!env.SAVES) return json({ error: 'counter unavailable' }, 503);
+  await env.SAVES.prepare(
+    'CREATE TABLE IF NOT EXISTS site_stats (key TEXT PRIMARY KEY, value INTEGER NOT NULL)'
+  ).run();
+  const cookie = request.headers.get('Cookie') || '';
+  const seen = /(?:^|;\s*)ods_vid=/.test(cookie);
+  const ua = request.headers.get('User-Agent') || '';
+  const isBot = /bot|crawl|spider|slurp|preview/i.test(ua);
+  if (!seen && !isBot) {
+    await env.SAVES.prepare(
+      "INSERT INTO site_stats (key, value) VALUES ('visitors', 1) " +
+      'ON CONFLICT(key) DO UPDATE SET value = value + 1'
+    ).run();
+  }
+  const row = await env.SAVES.prepare(
+    "SELECT value FROM site_stats WHERE key = 'visitors'"
+  ).first();
+  const headers = {};
+  if (!seen) {
+    headers['Set-Cookie'] =
+      'ods_vid=' + crypto.randomUUID() +
+      '; Path=/; Max-Age=31536000; SameSite=Lax; Secure; HttpOnly';
+  }
+  return json({ count: row ? row.value : 0 }, 200, headers);
+}
+
 export async function onRequest(context) {
   const { request, env } = context;
   const { pathname } = new URL(request.url);
+
+  if (pathname === '/api/visits') {
+    return handleVisits(env, request);
+  }
 
   if (pathname === '/api/saves/orbitfall') {
     return handleSaves(env, request);
