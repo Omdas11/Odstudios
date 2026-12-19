@@ -121,6 +121,11 @@ export async function onRequest(context) {
     return handleSaves(env, request);
   }
 
+  if (pathname === '/api/runs' || pathname === '/api/leaderboard') {
+    if (request.method !== 'GET' && !sameOrigin(request)) return json({}, 403);
+    return env.LOGIN.fetch(request);
+  }
+
   if (pathname.startsWith('/api/auth/')) {
     if (request.method !== 'GET' && !sameOrigin(request)) {
       return json({}, 403);
@@ -132,6 +137,25 @@ export async function onRequest(context) {
     }
     const res = await env.LOGIN.fetch(request);
     const headers = new Headers(res.headers);
+    // Keep the registered callback URL and return only game logins to the game.
+    const origin = new URL(request.url).origin;
+    const flag = 'missile_return';
+    const attrs = 'Path=/api/auth/callback; Secure; HttpOnly; SameSite=Lax';
+    if (pathname === '/api/auth/google') {
+      const game = request.headers.get('Referer')?.startsWith(origin + '/missile-io/');
+      headers.append('Set-Cookie', flag + '=1; ' + attrs + '; Max-Age=' + (game ? 600 : 0));
+    }
+    if (pathname === '/api/auth/callback' &&
+        request.headers.get('Cookie')?.split(/; */).includes(flag + '=1')) {
+      headers.append('Set-Cookie', flag + '=; ' + attrs + '; Max-Age=0');
+      if (headers.has('Location')) {
+        const target = new URL(headers.get('Location'), origin);
+        if (target.origin === origin && target.pathname === '/') {
+          target.pathname = '/missile-io/';
+          headers.set('Location', target.href);
+        }
+      }
+    }
     for (const [k, v] of Object.entries(NO_STORE)) headers.set(k, v);
     return new Response(res.body, { status: res.status, headers });
   }

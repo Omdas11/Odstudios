@@ -1,0 +1,5 @@
+{
+  "version": 1,
+  "include": ["/api/*", "/missile-io", "/missile-io/*", "/_next/*", "/pixel.woff2", "/ui.woff2", "/sky.webp"],
+  "exclude": []
+}
