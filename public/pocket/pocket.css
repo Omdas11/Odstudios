@@ -1,0 +1,37 @@
+@font-face{font-family:Pixel;src:url(../orbitfall/pixel.woff2)}
+@font-face{font-family:Jersey;src:url(../jersey.woff2)}
+body{font:clamp(16px,4.8vmin,23px) Jersey,monospace;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr)}
+button:focus-visible,a:focus-visible{outline:3px solid #ffeb84;outline-offset:2px}
+main:not(.flat){background:#4735ac;box-shadow:none}
+#panel{gap:min(2.6cqh,14px);text-shadow:1px 2px #111329}
+#panel button{font:inherit;letter-spacing:.5px;padding:5px 15px}
+#panel a{color:#fff6cb;text-decoration:none;padding:4px}
+#panel.intro{justify-content:center;background:linear-gradient(#050e2f70,transparent 45%,#040d2f99)}
+.intro div{height:27%}
+h1{font:clamp(13px,min(8cqw,10cqh),44px) Pixel,monospace;letter-spacing:-1px;text-shadow:0 3px #ac4b33,0 6px #1e152b}
+#panel span{max-width:90%;line-height:1.1}
+@container(max-height:300px){#panel{gap:7px;font-size:16px}#panel button{padding:4px 10px}.intro div{height:18%}}
+@container(max-height:215px){#panel{gap:5px;font-size:14px}#panel button{padding:2px 10px}.intro div{height:9%}}
+@media(orientation:portrait){
+main:not(.flat){padding:0;grid-template-rows:1fr min(46%,77vw);max-width:80dvh;width:100%;margin:0 auto;height:100%}
+main:not(.flat) section{display:block;position:relative}
+main:not(.flat) section:before,main:not(.flat) footer:before{content:'';position:absolute;inset:0;width:100%;height:100%;background:url(pocket.webp) center top/100% 192.55% no-repeat;image-rendering:pixelated;border:0;filter:var(--tint)}
+main:not(.flat) article{position:absolute;inset:6.35% 4.48% 1.62%;border:0;border-radius:1.2%;box-shadow:0 0 0 2px #090d1f}
+main:not(.flat) header,main:not(.flat) footer:after{display:none}
+main:not(.flat) footer:before{background-position:center bottom;background-size:100% 207.9%}
+main:not(.flat) footer :is(button,aside){color:transparent;background:none;box-shadow:none;clip-path:none}
+main:not(.flat) footer button:active{background:#ffffff30}
+main:not(.flat) aside{left:22%;top:51%;width:38%;height:50%}
+main:not(.flat) .round{height:31%;width:23%}
+main:not(.flat) #flap{left:84%;top:41%}
+main:not(.flat) #pulse{left:64%;top:57%}
+main:not(.flat) #expand{left:50%;top:29%;width:max(44px,13%);height:max(44px,14%)}
+main:not(.flat) .small{top:85%;height:max(40px,14%);width:25%}
+}
+@media(orientation:landscape){
+main:not(.flat) footer button{font-family:Pixel,monospace}
+main:not(.flat) .small{font-size:min(1.6vw,2.8vh)}
+main:not(.flat) header{font-family:Pixel,monospace;font-size:min(2vw,3vh)}
+main:not(.flat) .round{clip-path:polygon(27% 0,73% 0,73% 6%,86% 6%,86% 14%,94% 14%,94% 27%,100% 27%,100% 73%,94% 73%,94% 86%,86% 86%,86% 94%,73% 94%,73% 100%,27% 100%,27% 94%,14% 94%,14% 86%,6% 86%,6% 73%,0 73%,0 27%,6% 27%,6% 14%,14% 14%,14% 6%,27% 6%);border-radius:0}
+main:not(.flat){background:linear-gradient(115deg,var(--lit),var(--case) 25%,var(--case) 75%,var(--shade))}
+}
