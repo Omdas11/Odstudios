@@ -74,6 +74,7 @@ function mount(url){
  shell=document.createElement('div');shell.id='od-shell'
  shell.innerHTML=`<div class="od-case"><div class="od-lid"><iframe title="ODStudios" id="od-screen" allow="fullscreen; autoplay"></iframe></div>
  <div class="od-pad">
+ <button type="button" id="od-exit" aria-label="Exit Pocket mode" title="Return to website view">EXIT</button>
  ${['up','left','right','down','full','b','a','select','start'].map(key=>'<button data-pad="'+key+'" aria-label="'+({select:'Menu',full:'Fullscreen'}[key]||key)+'"></button>').join('')}
  </div></div>
  <dialog id="od-menu"><h2>OD Pocket</h2><button data-do="resume">Resume</button><button data-do="switch">Website view</button><button data-do="full">Fullscreen</button><a href="/games/">Games</a><a href="/profile/">Profile</a><a href="/">Home</a></dialog>`
@@ -82,6 +83,7 @@ function mount(url){
  display=q('#od-screen')
  display.onload=()=>{paint();display.focus();document.title=display.contentDocument.title}
  paint()
+ q('#od-exit').onclick=()=>{if(pocket)toggle();display.focus()}
  const menu=q('#od-menu')
  function options(){
  const d=display.contentWindow

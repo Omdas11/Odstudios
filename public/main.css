@@ -157,3 +157,8 @@ details{padding:18px 0;border-top:2px solid}summary{font-weight:700;cursor:point
 .od-compact nav a[aria-current]:after{bottom:0}
 .od-compact :focus{outline:3px solid #704ded;outline-offset:2px}
 @media(max-width:325px){header nav{font-size:12px}header .brand{font-size:21px}header .tools{gap:3px}}
+
+.od-pad #od-exit{left:90%;top:13%;width:17%;height:16%;min-height:36px;padding:0;border:3px solid #10112a;border-radius:6px;background:var(--yellow);color:#10112a;font:clamp(18px,5vw,26px) Jersey;box-shadow:0 4px #10112a,inset 0 3px #ffffff60}
+.od-pad #od-exit:after{content:none}
+.od-pad #od-exit:active{transform:translate(-50%,calc(-50% + 3px));box-shadow:0 1px #10112a}
+@media(orientation:landscape){.od-pad #od-exit{left:90.5%;top:14%;width:13%;height:11%;min-height:0;font-size:clamp(16px,2vw,24px)}}
