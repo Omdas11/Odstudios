@@ -10,9 +10,6 @@
 //   GET  /api/saves/orbitfall -> saved run JSON, null, or 401 { user: null }
 //   PUT  /api/saves/orbitfall -> store saved run (same-origin only)
 //   POST /api/visits          -> { count } unique-visitor counter
-//   GET  /api/leaderboard/orbitfall -> top 10 [{name, score}] (public)
-//   POST /api/leaderboard/orbitfall -> auto-save signed-in player's best
-//          score {score}; only ever raises their stored high score
 //
 // Bindings (see wrangler.toml / Pages project settings):
 //   LOGIN  service binding to the missile-io Worker, which owns Google
@@ -112,19 +109,17 @@ async function handleVisits(env, request) {
   return json({ count: row ? row.value : 0 }, 200, headers);
 }
 
-async function handleLeaderboard(env, request) {
+async function handleOrbitfallLeaderboard(env, request) {
   if (!env.SAVES) return json({ error: 'leaderboard unavailable' }, 503);
   await env.SAVES.prepare(
     'CREATE TABLE IF NOT EXISTS scores (id TEXT PRIMARY KEY, name TEXT NOT NULL, score INTEGER NOT NULL, created INTEGER NOT NULL)'
   ).run();
-
   if (request.method === 'GET') {
     const { results } = await env.SAVES.prepare(
       'SELECT name, score FROM scores ORDER BY score DESC, created ASC LIMIT 10'
     ).all();
     return json(results || []);
   }
-
   if (request.method === 'POST') {
     if (!sameOrigin(request)) return json({}, 403);
     const user = await currentUser(env, request);
@@ -146,7 +141,6 @@ async function handleLeaderboard(env, request) {
     ).bind(user.id).first();
     return json({ ok: true, best: row ? row.score : score });
   }
-
   return json({}, 405);
 }
 
@@ -159,11 +153,16 @@ export async function onRequest(context) {
   }
 
   if (pathname === '/api/leaderboard/orbitfall') {
-    return handleLeaderboard(env, request);
+    return handleOrbitfallLeaderboard(env, request);
   }
 
   if (pathname === '/api/saves/orbitfall') {
     return handleSaves(env, request);
+  }
+
+  if (pathname === '/api/runs' || pathname === '/api/leaderboard') {
+    if (request.method !== 'GET' && !sameOrigin(request)) return json({}, 403);
+    return env.LOGIN.fetch(request);
   }
 
   if (pathname.startsWith('/api/auth/')) {
@@ -177,6 +176,25 @@ export async function onRequest(context) {
     }
     const res = await env.LOGIN.fetch(request);
     const headers = new Headers(res.headers);
+    // Keep the registered callback URL and return only game logins to the game.
+    const origin = new URL(request.url).origin;
+    const flag = 'missile_return';
+    const attrs = 'Path=/api/auth/callback; Secure; HttpOnly; SameSite=Lax';
+    if (pathname === '/api/auth/google') {
+      const game = request.headers.get('Referer')?.startsWith(origin + '/missile-io/');
+      headers.append('Set-Cookie', flag + '=1; ' + attrs + '; Max-Age=' + (game ? 600 : 0));
+    }
+    if (pathname === '/api/auth/callback' &&
+        request.headers.get('Cookie')?.split(/; */).includes(flag + '=1')) {
+      headers.append('Set-Cookie', flag + '=; ' + attrs + '; Max-Age=0');
+      if (headers.has('Location')) {
+        const target = new URL(headers.get('Location'), origin);
+        if (target.origin === origin && target.pathname === '/') {
+          target.pathname = '/missile-io/';
+          headers.set('Location', target.href);
+        }
+      }
+    }
     for (const [k, v] of Object.entries(NO_STORE)) headers.set(k, v);
     return new Response(res.body, { status: res.status, headers });
   }
