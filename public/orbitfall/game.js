@@ -141,8 +141,9 @@ function closeDialog(){
  screen='';audio.pause(false);canvas.focus({preventScroll:true})}
 $('close').onclick=closeDialog;dialog.oncancel=e=>{e.preventDefault();if(!over)closeDialog()}
 function pause(){
- modal('Paused','<button class="primary" id="resume">Resume</button><button id="saveMenu">Save &amp; transfer</button><button id="new">Restart</button><button id="rules">How to play</button><p><a href="/#games">Back to ODStudios</a></p>');
- $('resume').onclick=closeDialog;$('saveMenu').onclick=saveMenu;$('new').onclick=()=>{reset();saveNow()};$('rules').onclick=help
+ if(started&&!over)saveNow();
+ modal('Paused','<button class="primary" id="resume">Resume</button><button id="new">Restart</button><button id="rules">How to play</button><p><a href="/#games">Back to ODStudios</a></p>');
+ $('resume').onclick=closeDialog;$('new').onclick=()=>{reset();saveNow()};$('rules').onclick=help
 }
 $('pause').onclick=pause;
 document.onvisibilitychange=()=>{if(document.hidden&&!screen)pause()}
