@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en"><head>
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-WJPBN4XP"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+</script>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Jonaki: Blade of the Hills - ODStudios</title>
+<meta name="description" content="A small firefly spirit crosses the darkened Haflong hills to relight the shrine lanterns. Free 2D pixel adventure in your browser.">
+<style>
+*{box-sizing:border-box}html,body{margin:0;background:#0b1020;color:#e8ecff;font-family:system-ui,sans-serif}
+header{display:flex;justify-content:space-between;align-items:center;padding:10px 14px}
+header a{color:#ffd76a;text-decoration:none;font-weight:700}
+#wrap{max-width:980px;margin:0 auto;padding:0 10px 16px}
+canvas{width:100%;aspect-ratio:16/9;display:block;background:#101736;border:2px solid #2a3468;border-radius:10px;image-rendering:pixelated;touch-action:none}
+#hud{display:flex;gap:14px;flex-wrap:wrap;padding:8px 2px;font-size:15px}
+#msg{min-height:22px;color:#ffd76a}
+.touch{display:none;justify-content:space-between;margin-top:8px;gap:8px}
+.touch .grp{display:flex;gap:8px}
+.touch button{width:64px;height:64px;border-radius:50%;border:2px solid #46539c;background:#1a2150;color:#fff;font-size:22px;touch-action:none}
+.touch button:active{background:#2c3878}
+@media(pointer:coarse){.touch{display:flex}}
+p.help{color:#aab3e0;font-size:14px;line-height:1.5}
+</style></head><body>
+<header><a href="/games/">&larr; ODStudios</a><strong>Jonaki: Blade of the Hills</strong><span>Zone 1</span></header>
+<div id="wrap">
+<canvas id="game" width="960" height="540"></canvas>
+<div id="hud"><span id="hp"></span><span id="soul"></span><span id="shards"></span><span id="msg"></span></div>
+<div class="touch">
+<div class="grp"><button id="t-left" aria-label="Move left">&#9664;</button><button id="t-right" aria-label="Move right">&#9654;</button></div>
+<div class="grp"><button id="t-heal" aria-label="Heal">+</button><button id="t-attack" aria-label="Attack">&#9876;</button><button id="t-jump" aria-label="Jump">&#9650;</button></div>
+</div>
+<p class="help">Move: A/D or arrow keys. Jump: Space/W (hold for higher). Slash: J or X. Heal: hold K when the soul meter is full. Reach the shrine lantern at the far right of the Misty Foothills. Lanterns on the way are checkpoints.</p>
+</div>
+<script src="game.js"></script>
+</body></html>
