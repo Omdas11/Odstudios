@@ -5,8 +5,8 @@ compatibility_date = "2026-12-19"
 # Shared with the missile-io and orbitfall Workers.
 [[d1_databases]]
 binding = "SAVES"
-database_name = "missile-io-db"
-database_id = "a4addc3c-4a69-4c34-8dc3-da88de46a3cf"
+database_name = "odstudios-db"
+database_id = "f668eb64-4cc7-455d-8b60-4594adb6109c"
 
 # Google sign-in is owned by the missile-io Worker; /api/auth/* is
 # forwarded to it through this service binding.

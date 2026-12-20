@@ -8,8 +8,7 @@ Games: Orbitfall, Missile.io and Glowflight (internal game key `pocket`).
 ## Shared production database
 
 ODStudios Pages (`SAVES`) and the missile-io and orbitfall Workers (`DB`) all use
-the same D1 database, `missile-io-db`. Its historical name preserves the original
-account and session store. The Missile.io Worker handles OAuth, sessions, runs
+the same D1 database, `odstudios-db`. It holds the shared account and session store. The Missile.io Worker handles OAuth, sessions, runs
 and its leaderboard. Orbitfall uses `scores` for both endpoints and
 `orbitfall_saves` for saved runs. The visitor counter uses `site_stats`.
 

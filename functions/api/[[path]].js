@@ -16,7 +16,7 @@
 //          OAuth and the sessions table. Forwarding the request unchanged
 //          keeps the odstudios origin, so the OAuth redirect URI and the
 //          session cookie land on this domain.
-//   SAVES  Shared D1 database (missile-io-db). See migrations/0001_studio.sql.
+//   SAVES  Shared D1 database (odstudios-db). See migrations/0001_studio.sql.
 
 // Only these literal identifiers may be interpolated into SQL.
 const PLAYER_TABLES = new Map([
