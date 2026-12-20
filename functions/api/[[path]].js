@@ -16,8 +16,18 @@
 //          OAuth and the sessions table. Forwarding the request unchanged
 //          keeps the odstudios origin, so the OAuth redirect URI and the
 //          session cookie land on this domain.
-//   SAVES  D1 database orbitfall-scores, table game_saves(owner, game,
-//          data, updated). Owner is the missile-io user id (g:<sub>).
+//   SAVES  Shared D1 database (missile-io-db). See migrations/0001_studio.sql.
+
+// Only these literal identifiers may be interpolated into SQL.
+const PLAYER_TABLES = new Map([
+  ['orbitfall', 'orbitfall_players'],
+  ['missile-io', 'missile_io_players'],
+  ['pocket', 'pocket_players'], // Glowflight
+]);
+const PLAYER_QUERY = Array.from(PLAYER_TABLES, ([game, table]) =>
+  `SELECT 'player:${game}:' || device AS game, json_object('ms', ms, 'best', best) AS data
+   FROM ${table} WHERE owner = ?1`
+).join(' UNION ALL ');
 
 const NO_STORE = { 'Cache-Control': 'private, no-store' };
 
@@ -51,8 +61,8 @@ async function handleSaves(env, request) {
 
   if (request.method === 'GET') {
     const row = await env.SAVES.prepare(
-      'SELECT data FROM game_saves WHERE owner = ? AND game = ?'
-    ).bind(user.id, 'orbitfall').first();
+      'SELECT data FROM orbitfall_saves WHERE owner = ?'
+    ).bind(user.id).first();
     if (!row) return json(null);
     try {
       return json(JSON.parse(row.data));
@@ -71,9 +81,9 @@ async function handleSaves(env, request) {
       return json({ error: 'invalid save' }, 400);
     }
     await env.SAVES.prepare(
-      'INSERT INTO game_saves (owner, game, data, updated) VALUES (?, ?, ?, ?) ' +
-      'ON CONFLICT(owner, game) DO UPDATE SET data = excluded.data, updated = excluded.updated'
-    ).bind(user.id, 'orbitfall', text, Date.now()).run();
+      'INSERT INTO orbitfall_saves (owner, data, updated) VALUES (?, ?, ?) ' +
+      'ON CONFLICT(owner) DO UPDATE SET data = excluded.data, updated = excluded.updated'
+    ).bind(user.id, text, Date.now()).run();
     return json({ ok: true });
   }
 
@@ -84,9 +94,6 @@ async function handleVisits(env, request) {
   if (request.method !== 'POST') return json({}, 405);
   if (!sameOrigin(request)) return json({}, 403);
   if (!env.SAVES) return json({ error: 'counter unavailable' }, 503);
-  await env.SAVES.prepare(
-    'CREATE TABLE IF NOT EXISTS site_stats (key TEXT PRIMARY KEY, value INTEGER NOT NULL)'
-  ).run();
   const cookie = request.headers.get('Cookie') || '';
   const seen = /(?:^|;\s*)ods_vid=/.test(cookie);
   const ua = request.headers.get('User-Agent') || '';
@@ -111,9 +118,6 @@ async function handleVisits(env, request) {
 
 async function handleOrbitfallLeaderboard(env, request) {
   if (!env.SAVES) return json({ error: 'leaderboard unavailable' }, 503);
-  await env.SAVES.prepare(
-    'CREATE TABLE IF NOT EXISTS scores (id TEXT PRIMARY KEY, name TEXT NOT NULL, score INTEGER NOT NULL, created INTEGER NOT NULL)'
-  ).run();
   if (request.method === 'GET') {
     const { results } = await env.SAVES.prepare(
       'SELECT name, score FROM scores ORDER BY score DESC, created ASC LIMIT 10'
@@ -153,23 +157,24 @@ export async function onRequest(context) {
     if (request.method === 'PUT' && !sameOrigin(request)) return json({},403);
     const user = await currentUser(env,request);
     if (!user) return json({user:null},401);
-    const games = ['orbitfall','missile-io','pocket'];
+    if (!env.SAVES) return json({error:'profile unavailable'},503);
     if (request.method === 'PUT') {
       const body = await request.json().catch(()=>null);
-      if (!body || body.owner !== user.id || !games.includes(body.game) ||
-          !/^[a-f0-9-]{36}$/.test(body.device) ||
+      if (!body || body.owner !== user.id || !PLAYER_TABLES.has(body.game) ||
+          typeof body.device !== 'string' || !/^[a-f0-9-]{36}$/.test(body.device) ||
           !Number.isSafeInteger(body.ms) || body.ms < 0 || body.ms > 1e12 ||
           !Number.isSafeInteger(body.best) || body.best < 0 || body.best > 1e9) return json({},400);
       // Per-device cumulative counters make retries and out-of-order pagehide sends idempotent.
-      await env.SAVES.prepare(`INSERT INTO game_saves (owner,game,data,updated) VALUES(?,?,?,?)
-        ON CONFLICT(owner,game) DO UPDATE SET data=json_object(
-          'ms',max(json_extract(game_saves.data,'$.ms'),json_extract(excluded.data,'$.ms')),
-          'best',max(json_extract(game_saves.data,'$.best'),json_extract(excluded.data,'$.best'))),
-          updated=excluded.updated`).bind(user.id,'player:'+body.game+':'+body.device,
-          JSON.stringify({ms:body.ms,best:body.best}),Date.now()).run();
+      const table = PLAYER_TABLES.get(body.game);
+      await env.SAVES.prepare(`INSERT INTO ${table} (owner, device, ms, best, updated)
+        VALUES (?, ?, ?, ?, ?)
+        ON CONFLICT(owner, device) DO UPDATE SET
+          ms = max(ms, excluded.ms), best = max(best, excluded.best),
+          updated = max(updated, excluded.updated)`)
+        .bind(user.id, body.device, body.ms, body.best, Date.now()).run();
       return json({ok:true});
     }
-    const {results} = await env.SAVES.prepare("SELECT game,data FROM game_saves WHERE owner=? AND game LIKE 'player:%'").bind(user.id).all();
+    const {results} = await env.SAVES.prepare(PLAYER_QUERY).bind(user.id).all();
     return json({user:{id:user.id,name:user.name},records:results});
   }
 
