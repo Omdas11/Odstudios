@@ -135,10 +135,7 @@ function modal(title,body,lock=false){
  screen=title;audio.pause(true);$('close').hidden=lock;$('close').style.display=lock?'none':'';
  article.innerHTML='<h2>'+title+'</h2>'+body;if(!dialog.open)dialog.showModal()
 }
-function closeDialog(){
- dialog.close();
- if(!$('launch').hidden){screen='title';menuFocus.focus({preventScroll:true});return}
- screen='';audio.pause(false);canvas.focus({preventScroll:true})}
+function closeDialog(){screen='';dialog.close();audio.pause(false);canvas.focus({preventScroll:true})}
 $('close').onclick=closeDialog;dialog.oncancel=e=>{e.preventDefault();if(!over)closeDialog()}
 function pause(){
  modal('Paused','<button class="primary" id="resume">Resume</button><button id="saveMenu">Save &amp; transfer</button><button id="new">Restart</button><button id="rules">How to play</button><p><a href="/#games">Back to ODStudios</a></p>');
@@ -147,11 +144,18 @@ function pause(){
 $('pause').onclick=pause;
 document.onvisibilitychange=()=>{if(document.hidden&&!screen)pause()}
 function help(){
- modal('How to play','<p>Drag across the sky and release to drop. On desktop, use ← → and Space. Match two identical planets to evolve them.</p><p>Follow the row below the board from left to right. Two black holes create a singularity that clears nearby planets.</p><p>Chain merges within 1.12 seconds for up to 8× points. Keep the pile below the pink line. You have 2.4 seconds to recover.</p><p>Reach each goal to refill both powers. Your jar and score carry over. Finish level 10 at 12,000 to play Endless.</p><p><strong>Universal orb</strong> merges with the first planet it touches. Your usual drop stays on hold. <strong>Clear type</strong> lets you tap a planet to remove every matching one. Tap a power again to cancel.</p><p>Tap the music note to toggle the soundtrack.</p><button class="primary" id="resume">Play</button><p><small>Music · Ultraviolet Lake<br><a href="MIT.txt">Matter.js</a> · <a href="fonts.txt">Fonts</a> · <a href="https://github.com/Omdas11/Orbitfall">Game source & hosting guide</a></small></p>');
+ modal('How to play','<p>Drag across the sky and release to drop. On desktop, use ← → and Space. Match two identical planets to evolve them.</p><p>Follow the row below the board from left to right. Two black holes create a singularity that clears nearby planets.</p><p>Chain merges within 1.12 seconds for up to 8× points. Keep the pile below the pink line. You have 2.4 seconds to recover.</p><p>Reach each goal to refill both powers. Your jar and score carry over. Finish level 10 at 12,000 to play Endless.</p><p><strong>Universal orb</strong> merges with the first planet it touches. Your usual drop stays on hold. <strong>Clear type</strong> lets you tap a planet to remove every matching one. Tap a power again to cancel.</p><p>Music starts on the first drop or when you tap the note.</p><button class="primary" id="resume">Play</button><p><small>Music · Ultraviolet Lake<br><a href="MIT.txt">Matter.js</a> · <a href="fonts.txt">Fonts</a> · <a href="https://github.com/Omdas11/Orbitfall">Game source & hosting guide</a></small></p>');
  $('resume').onclick=closeDialog
 }
 $('help').onclick=help;
+function submitScore(score){
+ // Auto-save high score to the global leaderboard (signed-in players).
+ // Guests keep their device best; it syncs up after they sign in.
+ if(!Number.isInteger(score)||score<=0)return;
+ fetch('/api/leaderboard/orbitfall',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({score})}).catch(()=>{});
+}
 function finish(){
+ submitScore(Math.max(points,best));
  try{localStorage.removeItem('orbit-v1')}catch{}
  let runs=[];
  try{runs=JSON.parse(localStorage.orbitRuns||'[]')}catch{}
@@ -160,55 +164,23 @@ function finish(){
  modal('Orbit over','<p>'+$('stage').textContent+'</p><p>Score <strong>'+points.toLocaleString()+'</strong> · Best '+best.toLocaleString()+'</p><button id="again">Play again</button><p><a href="/#games">Back to ODStudios</a></p>',true);
  $('again').onclick=reset;
 }
-function ranks(){
+async function ranks(){
  let runs=[];
  try{runs=JSON.parse(localStorage.orbitRuns||'[]')}catch{}
- modal('High scores','<small>Top runs on this device</small><div id="list"></div><button id="back">Back to game</button>');
+ modal('High scores','<small>Global leaderboard - best score per player, saved automatically</small><div id="list">Loading...</div><small>Top runs on this device</small><div id="devlist"></div><button id="back">Back to game</button>');
  $('back').onclick=closeDialog;
+ const dev=$('devlist');
+ if(!runs.length)dev.textContent='Finish a game to record your score.';
+ runs.forEach((n,i)=>{const row=document.createElement('p');row.textContent=(i+1)+'. '+Number(n).toLocaleString();dev.append(row)});
  const list=$('list');
- if(!runs.length)list.textContent='Finish a game to record your score.';
- runs.forEach((n,i)=>{const row=document.createElement('p');row.textContent=(i+1)+'. '+Number(n).toLocaleString();list.append(row)})
+ try{
+  const r=await fetch('/api/leaderboard/orbitfall');
+  if(!r.ok)throw Error();
+  const top=await r.json();
+  list.textContent='';
+  if(!top.length)list.textContent='No scores yet. Sign in and finish a game to be first.';
+  top.forEach((e,i)=>{const row=document.createElement('p');row.textContent=(i+1)+'. '+e.name+' - '+Number(e.score).toLocaleString();list.append(row)});
+ }catch{list.textContent='Leaderboard unavailable right now.'}
 }
 $('ranks').onclick=ranks;
-
-// Keep physics, input and autosave dormant until the player enters the board.
-screen='title';
-let menuFocus=$('playOrbit');
-let preview=7;
-function showPlanet(delta){
- preview=(preview+delta+names.length)%names.length;
- const c=$('planetPreview').querySelector('canvas').getContext('2d');
- c.clearRect(0,0,400,400);
- drawBall(c,preview,200,200,preview===7?123:150);
- $('planetName').textContent=names[preview]+' · '+(preview+1)+'/11';
-}
-showPlanet(0);
-$('prevPlanet').onclick=()=>showPlanet(-1);
-$('planetPreview').onclick=$('nextPlanet').onclick=()=>showPlanet(1);
-$('record').textContent='BEST  '+best.toLocaleString();
-try{
- const saved=JSON.parse(localStorage.getItem('orbit-v1'));
- if(saved?.v===1 && (saved.orbs?.length || saved.points>0)){
-  $('playOrbit').textContent='▶ Continue';
-  $('record').textContent+='  ·  SAVED '+Number(saved.points).toLocaleString();
- }
-}catch{}
-$('learnOrbit').onclick=e=>{
- menuFocus=e.currentTarget;
- help();
- $('resume').textContent='Back to menu';
-};
-$('orbitScores').onclick=e=>{
- menuFocus=e.currentTarget;
- ranks();
- $('back').textContent='Back to menu';
-};
-$('playOrbit').onclick=()=>{
- $('launch').hidden=true;
- document.querySelector('main').hidden=false;
- reset();
- restoreLocal();
- if(screen==='Paused')closeDialog();
- audio.start();
- requestAnimationFrame(frame);
-};
+reset();restoreLocal();submitScore(best);requestAnimationFrame(frame);
