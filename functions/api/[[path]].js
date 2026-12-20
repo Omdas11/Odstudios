@@ -148,6 +148,31 @@ export async function onRequest(context) {
   const { request, env } = context;
   const { pathname } = new URL(request.url);
 
+  if (pathname === '/api/player') {
+    if (!['GET','PUT'].includes(request.method)) return json({},405);
+    if (request.method === 'PUT' && !sameOrigin(request)) return json({},403);
+    const user = await currentUser(env,request);
+    if (!user) return json({user:null},401);
+    const games = ['orbitfall','missile-io','pocket'];
+    if (request.method === 'PUT') {
+      const body = await request.json().catch(()=>null);
+      if (!body || body.owner !== user.id || !games.includes(body.game) ||
+          !/^[a-f0-9-]{36}$/.test(body.device) ||
+          !Number.isSafeInteger(body.ms) || body.ms < 0 || body.ms > 1e12 ||
+          !Number.isSafeInteger(body.best) || body.best < 0 || body.best > 1e9) return json({},400);
+      // Per-device cumulative counters make retries and out-of-order pagehide sends idempotent.
+      await env.SAVES.prepare(`INSERT INTO game_saves (owner,game,data,updated) VALUES(?,?,?,?)
+        ON CONFLICT(owner,game) DO UPDATE SET data=json_object(
+          'ms',max(json_extract(game_saves.data,'$.ms'),json_extract(excluded.data,'$.ms')),
+          'best',max(json_extract(game_saves.data,'$.best'),json_extract(excluded.data,'$.best'))),
+          updated=excluded.updated`).bind(user.id,'player:'+body.game+':'+body.device,
+          JSON.stringify({ms:body.ms,best:body.best}),Date.now()).run();
+      return json({ok:true});
+    }
+    const {results} = await env.SAVES.prepare("SELECT game,data FROM game_saves WHERE owner=? AND game LIKE 'player:%'").bind(user.id).all();
+    return json({user:{id:user.id,name:user.name},records:results});
+  }
+
   if (pathname === '/api/visits') {
     return handleVisits(env, request);
   }

@@ -38,7 +38,7 @@ main.flat{display:block;padding:0;background:#071626;box-shadow:none}
 .overlay #pulse{left:15%}.overlay #flap{left:85%}
 .flat nav{display:flex}.flat:has(#panel:not(:empty)) footer{display:none}
 article{container-type:size}@container(max-height:300px){#panel{gap:7px}#panel button{padding:5px 12px;font-size:13px}}@container(max-height:218px){#panel{gap:5px}#panel button{padding:3px 10px;font-size:12px}h1{font-size:16px}}</style>
-<link rel="stylesheet" href="pocket.css"><main><section><article><canvas></canvas><nav><button id=mode aria-label="Change display">▣</button><button id=pause aria-label="Pause">Ⅱ</button></nav><div id=panel></div></article><header>OD POCKET</header></section>
+<link rel="stylesheet" href="pocket.css"><main><section><article><canvas></canvas><nav><button id=mode aria-label="Change display"><svg viewBox="0 0 16 16"><path fill-rule="evenodd" d="M1 2h14v12H1zm2 2v6h10V4zm2 7v1h6v-1z"/></svg></button><button id=pause aria-label="Pause"><svg viewBox="0 0 16 16"><path d="M3 2h4v12H3zm6 0h4v12H9z"/></svg></button></nav><div id=panel></div></article><header>OD POCKET</header></section>
 <footer><aside><button style="--x:50%;--y:17%" data-key=a>▲</button><button style="--x:17%;--y:50%" data-key=b>◀</button><button style="--x:83%;--y:50%" data-key=a>▶</button><button style="--x:50%;--y:83%" data-key=b>▼</button></aside>
 <button id=expand aria-label="Toggle fullscreen">⛶</button>
 <button class=round id=pulse data-key=b style="--x:64%;--y:55%">B</button><button class=round id=flap data-key=a style="--x:86%;--y:37%">A</button>
@@ -54,14 +54,14 @@ main.style.setProperty('--tint',['none','hue-rotate(148deg)','hue-rotate(-83deg)
 main.className=['','flat overlay','flat'][mode]
 let colors=[['#5540b7','#957df9','#2d2076'],['#df9424','#ffdb64','#9b5017'],['#177970','#55dec0','#133b51']][skin]
 colors.forEach((x,i)=>main.style.setProperty(['--case','--lit','--shade'][i],x))
-pref('mode',mode);pref('skin',skin)
+if(!window.frameElement||!parent.odHost?.pocket)pref('mode',mode);pref('skin',skin)
 }
 layout()
 function resize(){if(!c.clientHeight||!c.clientWidth)return;let r=Math.min(6,c.clientWidth/Math.max(1,c.clientHeight));W=c.width=Math.max(240,Math.round(200*r));H=c.height=Math.round(W/r)}
 new ResizeObserver(resize).observe(c);resize()
 function tone(f){try{if(!sound)return;ac??=new AudioContext();ac.resume();let o=ac.createOscillator(),a=ac.createGain();o.type='square';o.frequency.value=f;o.connect(a).connect(ac.destination);a.gain.setValueAtTime(.035,ac.currentTime);a.gain.exponentialRampToValueAtTime(.001,ac.currentTime+.1);o.start();o.stop(ac.currentTime+.11)}catch{}}
 document.addEventListener('fullscreenchange',()=>$('#expand').setAttribute('aria-pressed',String(!!document.fullscreenElement)))
-function full(){if(document.fullscreenElement)document.exitFullscreen();else document.documentElement.requestFullscreen?.().catch(()=>{})}
+function full(){if(window.frameElement&&parent.odHost)return parent.odHost.full();if(document.fullscreenElement)document.exitFullscreen();else document.documentElement.requestFullscreen?.().catch(()=>{})}
 function reset(){y=100;v=0;charge=3;shield=0;score=0;rocks=[{x:248,gap:98}]}
 reset()
 function menu(s){
@@ -83,11 +83,11 @@ let back=document.createElement('a');back.href='/games/';back.textContent='‹ O
 }
 let previous
 function settings(){if(state=='settings')return menu(previous);previous=state=='play'?'paused':state;menu('settings')}
-function cycle(){mode=(mode+1)%3;layout();if(state=='settings')menu(state)}
+function cycle(){if(window.frameElement&&parent.odHost?.pocket){parent.odHost.toggle();return}mode=(mode+1)%3;layout();if(state=='settings')menu(state)}
 function action(key){
 if(state=='settings')return settings()
 if(state=='paused')return menu('play')
-if(state!='play'){if(state=='ready'&&/Android/i.test(navigator.userAgent)&&!document.fullscreenElement)full();reset();menu('play')}
+if(state!='play'){if((!window.frameElement||!parent.odHost?.pocket)&&state=='ready'&&/Android/i.test(navigator.userAgent)&&!(window.frameElement?parent.document:document).fullscreenElement)full();reset();menu('play')}
 if(key=='a'){v=-87;tone(610)}else if(charge&&!shield){charge--;shield=1.4;tone(990)}
 }
 function pause(){state=='play'?menu('paused'):action('a')}
@@ -142,4 +142,4 @@ g.restore()
 if(state=='play'){for(let i=0;i<3;i++)disk(10+12*i,14,4,i<charge?'#ffde66':'#536481');g.fillStyle='#fff';g.font='13px Pixel,monospace';g.textAlign='center';g.fillText(String(score).padStart(3,'0'),W/2,19)}
 }
 let last=0;function frame(n){let dt=Math.min(.05,(n-last)/1000);last=n;if(state=='play')step(dt);draw(n);requestAnimationFrame(frame)}requestAnimationFrame(frame)
-</script></html>
+</script><script src="/console.js"></script><script src="/player.js"></script></html>

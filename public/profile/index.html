@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en"><head>
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-WJPBN4XP"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+</script>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Profile — ODStudios</title>
+<meta name="description" content="See your ODStudios play time and high scores.">
+<meta name="theme-color" content="#fff9e9">
+<link rel="canonical" href="https://odstudios.pages.dev/profile/">
+<meta property="og:image" content="https://odstudios.pages.dev/valley.webp">
+<meta property="og:title" content="Profile — ODStudios">
+<link rel="icon" href="/pad.svg"><link rel="preload" href="/jersey.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/main.css">
+</head>
+<body id="home">
+<header><div class="wrap bar">
+<a class="brand" href="/"><img src="/pad.svg" alt="" width="50" height="34">ODStudios</a>
+<nav aria-label="Main"><a href="/">Home</a><a href="/games/">Games</a><a href="/projects/">Projects</a><a href="/about/">About</a><a href="/profile/" aria-current="page">Profile</a></nav>
+<div class="tools"><button id="full" title="Fullscreen" aria-label="Fullscreen"><svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M2 2h8v3H5v5H2zm12 0h8v8h-3V5h-5zM2 14h3v5h5v3H2zm17 0h3v8h-8v-3h5z"/></svg></button><button id="sound" aria-label="Music" aria-pressed="false" title="Toggle music">
+<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M1 8h5V6h2V4h2V2h2v20h-2v-2H8v-2H6v-2H1z"/><path id="silent" d="M15 8l8 8m0-8-8 8" fill="none" stroke="currentColor" stroke-width="2.5"/><path id="loud" d="M15 8h2v8h-2zm4-3h2v3h2v8h-2v3h-2v-3h2V8h-2z"/></svg>
+<span>Music off</span></button></div>
+</div></header>
+
+<main><section class="banner"><div class="wrap"><h1 id="player">Player profile</h1><p id="total" aria-live="polite">Loading your stats…</p></div></section>
+<section class="wrap records"><h2>Game records</h2><div id="stats"></div><p id="scope"></p>
+<a class="btn" href="/api/auth/google" id="join" hidden>Sign in with Google</a></section></main>
+<script src="/profile/stats.js"></script><footer><div class="wrap bar"><span>© 2026 ODStudios</span><span>Built with GPT 6.3 Astra</span><span id="visitor-count"></span><a href="#home">Back to top ↑</a></div></footer>
+<script src="/controls.js"></script><script src="/studio.js"></script><script src="/console.js"></script></body></html>
