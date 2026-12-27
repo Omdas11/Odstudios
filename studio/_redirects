@@ -1,0 +1,15 @@
+/games https://odstudios-games.pages.dev/games/ 302
+/games/* https://odstudios-games.pages.dev/games/:splat 302
+/profile https://odstudios-games.pages.dev/profile/ 302
+/profile/* https://odstudios-games.pages.dev/profile/:splat 302
+/orbitfall https://odstudios-games.pages.dev/orbitfall/ 302
+/orbitfall/* https://odstudios-games.pages.dev/orbitfall/:splat 302
+/missile-io https://odstudios-games.pages.dev/missile-io/ 302
+/missile-io/* https://odstudios-games.pages.dev/missile-io/:splat 302
+/pocket https://odstudios-games.pages.dev/pocket/ 302
+/pocket/* https://odstudios-games.pages.dev/pocket/:splat 302
+/projects /#work 302
+/projects/ /#work 302
+/about /#contact 302
+/about/ /#contact 302
+/glowflight https://odstudios-games.pages.dev/pocket/ 302

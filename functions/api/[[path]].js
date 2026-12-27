@@ -204,10 +204,23 @@ export async function onRequest(context) {
         ? json({ user: null }, 401)
         : json({ error: 'sign-in unavailable' }, 503);
     }
-    const res = await env.LOGIN.fetch(request);
+    // Google has the studio callback registered. Keep the state and session
+    // cookies on the arcade host, and use that registered URI for both OAuth steps.
+    const authUrl = new URL(request.url);
+    const arcade = authUrl.origin === 'https://odstudios-games.pages.dev' &&
+      ['/api/auth/google','/api/auth/callback'].includes(pathname);
+    if (arcade) authUrl.host = 'odstudios.pages.dev';
+    const res = await env.LOGIN.fetch(arcade ? new Request(authUrl, request) : request);
     const headers = new Headers(res.headers);
     // Keep the registered callback URL and return only game logins to the game.
     const origin = new URL(request.url).origin;
+    if (arcade && pathname === '/api/auth/callback' && headers.has('Location')) {
+      const location = new URL(headers.get('Location'), origin);
+      if (location.origin === authUrl.origin) {
+        location.host = 'odstudios-games.pages.dev';
+        headers.set('Location', location.href);
+      }
+    }
     const flag = 'missile_return';
     const attrs = 'Path=/api/auth/callback; Secure; HttpOnly; SameSite=Lax';
     if (pathname === '/api/auth/google') {
@@ -233,3 +246,4 @@ export async function onRequest(context) {
   if (!user) return json({ user: null }, 401);
   return json({}, 404);
 }
+
