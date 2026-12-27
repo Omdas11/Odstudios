@@ -1,7 +1,8 @@
 # ODStudios
 
-Indie browser games from Haflong, Assam. Live at
-https://odstudios.pages.dev/
+Web design, hosting and graphic design in Haflong, Assam.
+https://odstudios.pages.dev/ is the services site in studio/.
+https://odstudios-games.pages.dev/ is the arcade in public/.
 
 Games: Orbitfall, Missile.io and Glowflight (internal game key `pocket`).
 
@@ -40,17 +41,13 @@ Run `node tests/studio-db.mjs` under Node 24 to check the API with SQLite.
 
 ## Deploy
 
-Pushes to `main` deploy automatically via Cloudflare Pages Git
-integration (project `odstudios`, build command
-`node scripts/restore-assets.mjs`, output directory `public`).
-No GitHub Actions workflow or repository secrets are needed.
-
-Manual deploy:
-
-```sh
-node scripts/restore-assets.mjs
-npx wrangler pages deploy public --project-name=odstudios --branch=main
-```
+Both Pages projects deploy from main, output public. Both run node scripts/restore-assets.mjs first.
+The games build then runs node scripts/arcade.mjs to set arcade URLs and add guest import.
+The services build then runs node scripts/services.mjs in an ephemeral Pages checkout.
+That step replaces public and functions in the build copy. Do not run it in a working tree.
+Keep the studio callback redirect for Google and the transfer page on the original origin.
+The games API uses the registered studio callback URI and validates state on the games host through LOGIN.
+The transfer window copies allowlisted guest data with explicit consent via postMessage.
 
 ## History
 
@@ -59,3 +56,4 @@ source was not kept. This repo was reconstructed the same day from the
 live site (static files mirrored, `/api` backend rewritten to the same
 client contract and bindings). The Google Search Console verification
 meta tag is in `public/index.html`.
+
